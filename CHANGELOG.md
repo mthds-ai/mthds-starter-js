@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **`/release` skill gates**: the release runs `make check` and `make build` locally and no longer runs the Vitest suite there; the release pull request's own CI (`tests-check`) runs the unit tests, and its green run on the last head is the gate before the merge. The live `make test-e2e` run stays local and asks for approval.
+
 ## [v0.2.0] - 2026-10-25
 
 ### Changed
