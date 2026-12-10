@@ -10,9 +10,10 @@ let cached: MthdsApiClient | null = null;
  * bridging. `.env.example`, the README, and every error hint reference the
  * same two MTHDS_* vars.
  *
- * Note: when MTHDS_BASE_URL is unset the SDK falls back to its own hosted
- * default, so the shipped `.env.example` sets it explicitly (a local MTHDS API
- * at http://127.0.0.1:8081 by default).
+ * Note: with an API key set and MTHDS_BASE_URL unset, the constructor throws
+ * `client.not_configured` rather than send the key to a default; without a
+ * key, an unset MTHDS_BASE_URL reaches a local runner on http://localhost:8081.
+ * The shipped `.env.example` sets both variables.
  */
 export function getMthdsClient(): MthdsApiClient {
   if (!cached) {

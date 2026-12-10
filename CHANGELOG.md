@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **`mthds` 0.43 (Breaking)**: the starter moves from `mthds` `^0.33.0` to `^0.43.0`, whose client never sends an API key to a base URL nobody chose: with `MTHDS_API_KEY` set and `MTHDS_BASE_URL` unset, every example now fails with a `client.not_configured` problem naming `base_url`, so set both in your `.env.local`, as `.env.example` does. Without a key, an unset `MTHDS_BASE_URL` now reaches a local MTHDS runner on `http://localhost:8081` instead of Pipelex's hosted API, and the README's configuration section says so.
 - **Pipelex's hosted API is not a target for the examples**: the README no longer offers Pipelex's hosted API as an API to call, since it refuses the blocking execute every example uses with `501 runtime.unsupported`; it now points at a self-hosted MTHDS runner such as Pipelex's API server, and sends readers who want durable runs on the hosted API to `@pipelex/sdk`'s `PipelexApiClient.start()` and to the Pipelex starter.
 - **`/release` skill gates**: the release runs `make check` and `make build` locally and no longer runs the Vitest suite there; the release pull request's own CI (`tests-check`) runs the unit tests, and its green run on the last head is the gate before the merge. The live `make test-e2e` run stays local and asks for approval.
 

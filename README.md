@@ -38,7 +38,7 @@ The app reads two variables from `.env.local`, which git ignores:
 | `MTHDS_BASE_URL` | Base URL of your MTHDS API, host only, with no path | `http://127.0.0.1:8081` |
 | `MTHDS_API_KEY`  | API key the SDK sends to that API as a bearer token | `test-api-key`          |
 
-Always set `MTHDS_BASE_URL`: when it is unset, the SDK falls back to its own default, Pipelex's hosted API at `https://api.pipelex.com`, which refuses every example's call (see the next section).
+Set `MTHDS_BASE_URL` whenever you set `MTHDS_API_KEY`, as `.env.example` does: the SDK never sends a key to a base URL nobody chose, so with a key and no base URL it refuses to start and the app shows a `client.not_configured` problem naming `base_url`. Without a key, an unset `MTHDS_BASE_URL` sends the SDK to its default, a local MTHDS runner on `http://localhost:8081`.
 
 ## Pipelex's hosted API
 
