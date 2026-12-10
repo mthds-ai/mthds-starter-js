@@ -160,7 +160,7 @@ describe("classifyPipelineError — the hint for each next step", () => {
     name: string;
     problem: Problem;
     stepKind: string;
-    hint: { summary?: RegExp; code?: RegExp; docs?: RegExp } | undefined;
+    hint: { summary?: RegExp; code?: RegExp; codeLanguage?: string; docs?: RegExp } | undefined;
   }> = [
     {
       name: "check_credentials of the caller's account gives the MTHDS_API_KEY snippet",
@@ -181,12 +181,34 @@ describe("classifyPipelineError — the hint for each next step", () => {
       hint: { summary: /MTHDS API's own set-up/, docs: /api-server\/configuration/ },
     },
     {
-      name: "fix_configuration of the app's own settings gives the .env.local set-up",
+      name: "fix_configuration of the base URL says to set MTHDS_BASE_URL and keep the key",
+      problem: buildProblem("client.not_configured", { setting: "base_url" }),
+      stepKind: "fix_configuration",
+      hint: {
+        summary:
+          /MTHDS_BASE_URL in \.env\.local.*keeping the key already there.*no path such as \/v1.*hosted API does not serve the blocking execute/,
+        code: /^MTHDS_BASE_URL=http:\/\/127\.0\.0\.1:8081$/,
+        codeLanguage: "env",
+      },
+    },
+    {
+      name: "fix_configuration of the API key says to set the key alone",
       problem: buildProblem("client.not_configured", { setting: "api_key" }),
       stepKind: "fix_configuration",
       hint: {
-        summary: /MTHDS_BASE_URL and MTHDS_API_KEY/,
-        code: /^cp \.env\.example \.env\.local$/,
+        summary: /MTHDS_API_KEY in \.env\.local to the key alone, with no spaces or line breaks/,
+        code: /^MTHDS_API_KEY=your-key-here$/,
+        codeLanguage: "env",
+      },
+    },
+    {
+      name: "fix_configuration of another app setting copies the example without overwriting",
+      problem: buildProblem("client.not_configured", { setting: "timeout" }),
+      stepKind: "fix_configuration",
+      hint: {
+        summary: /MTHDS_BASE_URL and MTHDS_API_KEY in \.env\.local.*without overwriting/,
+        code: /^cp -n \.env\.example \.env\.local$/,
+        codeLanguage: "bash",
       },
     },
     {
@@ -225,6 +247,7 @@ describe("classifyPipelineError — the hint for each next step", () => {
     }
     if (hint.summary) expect(result.hint?.summary).toMatch(hint.summary);
     if (hint.code) expect(result.hint?.code).toMatch(hint.code);
+    if (hint.codeLanguage) expect(result.hint?.codeLanguage).toBe(hint.codeLanguage);
     if (hint.docs) expect(result.hint?.docs?.href).toMatch(hint.docs);
   });
 
