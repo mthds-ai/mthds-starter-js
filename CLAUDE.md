@@ -67,6 +67,8 @@ docs/
 
 ## MTHDS Integration Pattern
 
+**The examples use the blocking execute, which Pipelex's hosted API refuses.** `MthdsApiClient.execute()` sends one request that waits for the run's output. A self-hosted MTHDS runner such as Pipelex's API server (`Pipelex/pipelex`, its `api/` member, where `.env.example` points) serves it. Pipelex's hosted API, `https://api.pipelex.com`, which is also the `mthds` SDK's default base URL when `MTHDS_BASE_URL` is unset, runs methods durably only and answers `POST /v1/execute` with `501 runtime.unsupported`. Never present the hosted API as a target for this starter's examples. Point a reader who wants durable execution to `@pipelex/sdk` (`PipelexApiClient.start()`, then `getRunStatus()`, `getRunResult()` or `waitForResult()`) and to the Pipelex starter, `Pipelex/pipelex-starter-js`, whose `src/lib/durableRun.ts` starts a run and polls it to completion. The README's "Pipelex's hosted API" section is the reader-facing account.
+
 The Server Action pattern: bundle on disk → the method's `files` map → SDK call → narrow → return discriminated union.
 
 ```ts
