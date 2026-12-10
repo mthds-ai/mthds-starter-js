@@ -104,7 +104,7 @@ function hintFor(problem: Problem, domain: ProblemDomain): ErrorHint | undefined
       // A provider refusing the API's own key is the API's set-up, not the app's key.
       return domain === "operator" ? RUNTIME_SETUP_HINT : API_KEY_HINT;
     case "fix_configuration":
-      return domain === "operator" ? RUNTIME_SETUP_HINT : APP_CONFIGURATION_HINT;
+      return domain === "operator" ? RUNTIME_SETUP_HINT : appConfigurationHint(problem);
     case "change_method":
       return BUNDLE_HINT;
     default:
@@ -118,10 +118,35 @@ const API_KEY_HINT: ErrorHint = {
   codeLanguage: "env",
 };
 
-const APP_CONFIGURATION_HINT: ErrorHint = {
+/**
+ * The app's own settings, chosen by the one the problem names. None of them
+ * overwrites `.env.local`, which may already hold a real key.
+ */
+function appConfigurationHint(problem: Problem): ErrorHint {
+  const setting = typeof problem.params?.setting === "string" ? problem.params.setting : null;
+  if (setting === "base_url") return BASE_URL_HINT;
+  if (setting === "api_key") return API_KEY_VALUE_HINT;
+  return APP_SETTINGS_HINT;
+}
+
+const BASE_URL_HINT: ErrorHint = {
   summary:
-    "Set MTHDS_BASE_URL and MTHDS_API_KEY in .env.local, starting from the example file, then restart the dev server:",
-  code: "cp .env.example .env.local",
+    "Set MTHDS_BASE_URL in .env.local to the address of an MTHDS API you run yourself, such as Pipelex's API server, keeping the key already there, then restart the dev server. Give the host only, with no path such as /v1. Pipelex's hosted API does not serve the blocking execute these examples use, so it refuses them. For a runner on this machine on its default port:",
+  code: "MTHDS_BASE_URL=http://127.0.0.1:8081",
+  codeLanguage: "env",
+};
+
+const API_KEY_VALUE_HINT: ErrorHint = {
+  summary:
+    "Set MTHDS_API_KEY in .env.local to the key alone, with no spaces or line breaks around it, then restart the dev server:",
+  code: "MTHDS_API_KEY=your-key-here",
+  codeLanguage: "env",
+};
+
+const APP_SETTINGS_HINT: ErrorHint = {
+  summary:
+    "Set MTHDS_BASE_URL and MTHDS_API_KEY in .env.local, then restart the dev server. If .env.local does not exist yet, copy the example file without overwriting anything:",
+  code: "cp -n .env.example .env.local",
   codeLanguage: "bash",
 };
 
