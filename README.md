@@ -15,7 +15,7 @@ Its example methods are presented as tabs, and each is a pattern to copy:
 ## Prerequisites
 
 - Node.js 22 or later.
-- An MTHDS API for the app to call. The `mthds` SDK speaks the [MTHDS protocol](https://mthds.ai/latest/spec/protocol/), so any MTHDS-compliant API works. [Pipelex](https://pipelex.com), the reference runtime, is one of them: you can run its [`pipelex-api`](https://github.com/Pipelex/pipelex-api) server yourself, which is where the shipped `.env.example` points, or call Pipelex's hosted API.
+- An MTHDS API for the app to call that serves the blocking execute, which every example uses. The `mthds` SDK speaks the [MTHDS protocol](https://mthds.ai/latest/spec/protocol/), so any MTHDS-compliant API that serves it works. [Pipelex](https://pipelex.com), the reference runtime, ships one you run yourself, its [API server](https://github.com/Pipelex/pipelex/tree/main/api), which is where the shipped `.env.example` points. Pipelex's hosted API does not serve the blocking execute: see [Pipelex's hosted API](#pipelexs-hosted-api).
 
 ## Quick start
 
@@ -38,7 +38,16 @@ The app reads two variables from `.env.local`, which git ignores:
 | `MTHDS_BASE_URL` | Base URL of your MTHDS API, host only, with no path | `http://127.0.0.1:8081` |
 | `MTHDS_API_KEY`  | API key the SDK sends to that API as a bearer token | `test-api-key`          |
 
-Always set `MTHDS_BASE_URL`: when it is unset, the SDK falls back to its own default API rather than yours.
+Always set `MTHDS_BASE_URL`: when it is unset, the SDK falls back to its own default, Pipelex's hosted API at `https://api.pipelex.com`, which refuses every example's call (see the next section).
+
+## Pipelex's hosted API
+
+Every example runs its method with `MthdsApiClient.execute()`, the protocol's blocking execute: one request that waits until the run ends and returns its output. Pipelex's hosted API does not serve it. It runs methods durably only, so it answers `POST /v1/execute` with a `501` whose problem code is `runtime.unsupported`, and the app shows that problem rather than a result. Point `MTHDS_BASE_URL` at an MTHDS API you run yourself, such as Pipelex's [API server](https://github.com/Pipelex/pipelex/tree/main/api), to run the examples as they are.
+
+To run methods on Pipelex's hosted API, start a run and follow it to its end instead:
+
+- The [`@pipelex/sdk`](https://www.npmjs.com/package/@pipelex/sdk) SDK does it: `PipelexApiClient.start()` starts a run and returns its id, and `getRunStatus()`, `getRunResult()` and `waitForResult()` follow that run until its output is ready.
+- The [Pipelex starter](https://github.com/Pipelex/pipelex-starter-js), the counterpart of this repository for Pipelex's hosted API, is built on that SDK. Its `src/lib/durableRun.ts` starts a run from a Server Action and polls it to completion while the page shows its progress.
 
 ## How it works
 
