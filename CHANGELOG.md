@@ -12,6 +12,11 @@
 
 - **The configuration hint keeps your key**: for an SDK refusal of the app's own settings, `<ErrorDisplay>`'s hint now names the setting the problem names. A missing base URL says to set `MTHDS_BASE_URL` to an MTHDS API you run yourself, host only, keeping the key already in `.env.local`, since Pipelex's hosted API refuses the examples. An unusable key says to set `MTHDS_API_KEY` to the key alone. Any other setting copies the example with `cp -n`, so nothing overwrites a `.env.local` that already holds a real key.
 
+### Security
+
+- **Patched Next.js**: the lockfile moves `next` and `eslint-config-next` from 16.3.6 to 16.4.6, within the declared range, past the Next.js advisories that include remote code execution through the Image Optimization API and `use cache` functions. A project already created from this template should run `npm update next eslint-config-next`.
+- **Patched transitive and development dependencies**: the lockfile moves `sharp`, `axios`, `follow-redirects`, `zod`, `source-map-js`, `semver`, `ws`, `vite`, `vitest`, `cross-spawn`, `postcss-selector-parser`, `happy-dom` and `typescript-eslint` to patched releases within their declared ranges. `happy-dom` stays on 20.x, so the advisories fixed only in 21 still apply to the unit-test environment.
+
 ## [v0.2.0] - 2026-10-25
 
 ### Changed
